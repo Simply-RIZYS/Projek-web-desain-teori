@@ -6,17 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
-  <title>Notifikasi — ALS Brother</title>
-  <link rel="stylesheet" href="../css/style.css?v=11">
+  <title>Layanan &amp; Harga — ALS Brother</title>
+  <link rel="stylesheet" href="../css/style.css?v=12">
 </head>
 
 
 
-<body data-halaman="notifications">
+<body data-halaman="services">
 
   <header class="topbar" id="topbar">
     <div class="wrap topbar-in">
-      <a class="brand" href="index.html">
+      <a class="brand" href="beranda.html">
         <img class="header-logo" src="../Foto/logo.png" alt="Logo ALS Brother">
         <div class="logo">ALS BROTHER</div>
       </a>
@@ -24,7 +24,7 @@
         <div class="menu-publik">
           <button onclick="showPage('home')">Home</button>
           <button onclick="showPage('about')">Tentang Kami</button>
-          <button onclick="showPage('services')">Layanan</button>
+          <button class="active" onclick="showPage('services')">Layanan</button>
           <button onclick="showPage('schedule')">Jadwal</button>
           <button onclick="showPage('gallery')">Gallery</button>
         </div>
@@ -51,13 +51,15 @@
   </header>
 
   <main>
-    <section class="page" id="page-notifications">
+    <section class="page" id="page-services">
       <div class="wrap">
         <div class="section-head">
-          <h2>Notifikasi</h2>
-          <button class="btn ghost sm" onclick="markAllRead()">Tandai semua dibaca</button>
+          <h2>Layanan &amp; Harga</h2><span class="tag">ALS Brother's Barbershop • ESTD 2019</span>
         </div>
-        <div id="notifList" style="display:grid;gap:10px"></div>
+        <div id="serviceList"></div>
+        <div class="notice" style="margin-top:16px">Semua layanan berdurasi <b>30 menit</b> per booking dan dibayar
+          <b>di tempat</b>. Layanan bertanda tidak aktif tidak dapat dipilih saat booking.
+        </div>
       </div>
     </section>
   </main>
@@ -69,12 +71,13 @@
   </div>
   <div class="toast" id="toast"></div>
 
-  <script src="../js/01-inti.js?v=11"></script>
-  <script src="../js/02-publik.js?v=11"></script>
-  <script src="../js/03-akun.js?v=11"></script>
-  <script src="../js/04-booking.js?v=11"></script>
-  <script src="../js/05-dasbor.js?v=11"></script>
-  <script src="../js/06-admin.js?v=11"></script>
+  
+  <script src="../js/01-inti.js?v=12"></script>
+  <script src="../js/02-publik.js?v=12"></script>
+  <script src="../js/03-akun.js?v=12"></script>
+  <script src="../js/04-booking.js?v=12"></script>
+  <script src="../js/05-dasbor.js?v=12"></script>
+  <script src="../js/06-admin.js?v=12"></script>
 </body>
 
 </html>

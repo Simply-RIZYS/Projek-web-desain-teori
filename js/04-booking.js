@@ -5,7 +5,7 @@ function goBooking() {
   }
   if (penggunaAktif.role !== 'customer') return toast('Hanya akun pelanggan yang dapat memesan slot.');
   if (!daftarPencukur.some((b) => b.online)) return toast('Belum ada pencukur yang online saat ini.');
-  location.href = 'booking.html';
+  location.href = 'pemesanan.html';
 }
 function initBookingForm() {
   pilihanBooking = { barberId: null, serviceIds: [], date: '', time: '' };
@@ -267,7 +267,7 @@ function confirmBooking() {
   tabAktif = 'booking-saya';
   simpanData();
   flash(`Booking sukses! Kode: ${b.code}`);
-  location.href = 'dashboard.html';
+  location.href = 'dasbor.html';
 }
 
 function detailBooking(id) {

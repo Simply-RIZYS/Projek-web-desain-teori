@@ -1,14 +1,14 @@
 const HALAMAN = {
-  home: 'index.html',
-  about: 'about.html',
-  services: 'services.html',
+  home: 'beranda.html',
+  about: 'tentang.html',
+  services: 'layanan.html',
   gallery: 'gallery.html',
-  schedule: 'schedule.html',
+  schedule: 'jadwal.html',
   login: 'login.html',
-  register: 'register.html',
-  dashboard: 'dashboard.html',
-  booking: 'booking.html',
-  notifications: 'notifications.html'
+  register: 'daftar.html',
+  dashboard: 'dasbor.html',
+  booking: 'pemesanan.html',
+  notifications: 'notifikasi.html'
 };
 function showPage(nama) {
   const file = HALAMAN[nama];

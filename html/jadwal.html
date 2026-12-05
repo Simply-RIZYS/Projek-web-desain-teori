@@ -6,17 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
-  <title>Dashboard — ALS Brother</title>
-  <link rel="stylesheet" href="../css/style.css?v=11">
+  <title>Jadwal Operasional — ALS Brother</title>
+  <link rel="stylesheet" href="../css/style.css?v=12">
 </head>
 
 
 
-<body data-halaman="dashboard">
+<body data-halaman="schedule">
 
   <header class="topbar" id="topbar">
     <div class="wrap topbar-in">
-      <a class="brand" href="index.html">
+      <a class="brand" href="beranda.html">
         <img class="header-logo" src="../Foto/logo.png" alt="Logo ALS Brother">
         <div class="logo">ALS BROTHER</div>
       </a>
@@ -25,7 +25,7 @@
           <button onclick="showPage('home')">Home</button>
           <button onclick="showPage('about')">Tentang Kami</button>
           <button onclick="showPage('services')">Layanan</button>
-          <button onclick="showPage('schedule')">Jadwal</button>
+          <button class="active" onclick="showPage('schedule')">Jadwal</button>
           <button onclick="showPage('gallery')">Gallery</button>
         </div>
         <div class="menu-akun menu-tamu">
@@ -35,12 +35,12 @@
         <div class="menu-akun menu-pelanggan">
           <button class="bell" onclick="showPage('notifications')" title="Notifikasi" aria-label="Notifikasi">🔔<span class="badge-dot nav-notif"></span></button>
           <button class="btn-nav-register" onclick="goBooking()">Booking</button>
-          <button class="active" onclick="openDashboard()">Dashboard</button>
+          <button onclick="openDashboard()">Dashboard</button>
           <span class="userchip"><span class="avatar nav-awal"></span><span class="nav-nama"></span></span>
           <button onclick="doLogout()">Logout</button>
         </div>
         <div class="menu-akun menu-staf">
-          <button class="active" onclick="openDashboard()">Dashboard</button>
+          <button onclick="openDashboard()">Dashboard</button>
           <button class="bell" onclick="showPage('notifications')" title="Notifikasi" aria-label="Notifikasi">🔔<span class="badge-dot nav-notif"></span></button>
           <span class="userchip"><span class="avatar nav-awal"></span><span class="nav-nama"></span></span>
           <button onclick="doLogout()">Logout</button>
@@ -51,17 +51,15 @@
   </header>
 
   <main>
-    <section class="page" id="page-dashboard">
+    <section class="page" id="page-schedule">
       <div class="wrap">
-        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-          <div>
-            <h2 class="bebas" style="font-size:38px" id="dashTitle">Dashboard</h2>
-            <p class="muted" id="dashSub"></p>
-          </div>
-          <span class="tag" id="dashRole"></span>
+        <div class="section-head">
+          <h2>Jadwal Operasional</h2>
         </div>
-        <div class="tabs" id="dashTabs"></div>
-        <div id="dashContent"></div>
+        <div class="grid g2" id="scheduleTables"></div>
+        <div class="notice" style="margin-top:16px"><b>Online</b> berarti pencukur menerima booking, <b>Offline</b>
+          berarti pencukur sedang tidak menerima booking. Tidak ada jam istirahat khusus. Jadwal Ari dan Nawawi
+          dikelola terpisah — slot penuh pada Ari tidak memengaruhi ketersediaan Nawawi, dan sebaliknya.</div>
       </div>
     </section>
   </main>
@@ -74,12 +72,12 @@
   <div class="toast" id="toast"></div>
 
   
-  <script src="../js/01-inti.js?v=11"></script>
-  <script src="../js/02-publik.js?v=11"></script>
-  <script src="../js/03-akun.js?v=11"></script>
-  <script src="../js/04-booking.js?v=11"></script>
-  <script src="../js/05-dasbor.js?v=11"></script>
-  <script src="../js/06-admin.js?v=11"></script>
+  <script src="../js/01-inti.js?v=12"></script>
+  <script src="../js/02-publik.js?v=12"></script>
+  <script src="../js/03-akun.js?v=12"></script>
+  <script src="../js/04-booking.js?v=12"></script>
+  <script src="../js/05-dasbor.js?v=12"></script>
+  <script src="../js/06-admin.js?v=12"></script>
 </body>
 
 </html>

@@ -14,7 +14,7 @@ function doLogin() {
   penggunaAktif = user;
   simpanData();
   flash(`Login berhasil! Selamat datang, ${user.name}.`);
-  location.href = 'dashboard.html';
+  location.href = 'dasbor.html';
 }
 function doRegister() {
   const errBox = $('regError');
@@ -54,7 +54,7 @@ function doRegister() {
   notify(u.id, 'Akun berhasil dibuat. Selamat datang di ALS Brother!');
   simpanData();
   flash(`Pendaftaran berhasil! Halo ${name}.`);
-  location.href = 'dashboard.html';
+  location.href = 'dasbor.html';
 }
 function doLogout() {
   const nama = penggunaAktif ? penggunaAktif.name : 'pengguna';
@@ -63,7 +63,7 @@ function doLogout() {
   tabAktif = 'ringkasan';
   simpanData();
   flash(`Anda telah keluar dari akun ${nama}.`);
-  location.href = 'index.html';
+  location.href = 'beranda.html';
 }
 function togglePass(id, btn) {
   const el = $(id);
