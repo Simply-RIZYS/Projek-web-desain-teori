@@ -23,7 +23,7 @@ function initBookingForm() {
     if (!list.length) return '';
     return `<div class="svc-group" data-kategori="${cat}">
       <div class="svc-cat">${cat}</div>
-      ${list.map((s) => `<label class="svc-item" title="${esc(s.desc)}"><input type="checkbox" value="${s.id}" onchange="toggleService('${s.id}', this)"> <span class="svc-name">${esc(s.name)}</span> <span class="svc-price">${priceLabel(s)}</span></label>`).join('')}
+      ${list.map((s) => `<label class="svc-item" title="${esc(s.desc)}"><input type="checkbox" value="${esc(s.id)}" data-category="${esc(s.category)}" onchange="toggleService('${esc(s.id)}', this)"> <span class="svc-name">${esc(s.name)}</span> <span class="svc-price">${priceLabel(s)}</span><span class="svc-reason"></span></label>`).join('')}
     </div>`;
   }).join('');
   syncServiceChecks();
@@ -38,37 +38,40 @@ function selectedServices() {
 function syncServiceChecks() {
   const list = selectedServices();
   const adaPaket = list.some((s) => s.category === 'Paket');
-  const adaSmoothing = pilihanBooking.serviceIds.includes('L08');
-  const adaPewarnaan = list.some((s) => ['L04', 'L10', 'L11'].includes(s.id));
+  const adaCukurPerawatan = list.some((s) => s.category === 'Cukur & Perawatan');
+  const adaStyling = list.some((s) => s.category === 'Warna & Styling Rambut');
+  const adaPermingSmoothing = list.some((s) => ['L05', 'L08'].includes(s.id));
+  const adaCukurSaja = pilihanBooking.serviceIds.includes('L01');
+  const adaKeramas = pilihanBooking.serviceIds.includes('L13');
+  const adaKeramasStyling = pilihanBooking.serviceIds.includes('L14');
   const penuh = list.length >= 3;
-  document.querySelectorAll('#bookService .svc-group').forEach((g) => {
-    const cat = g.getAttribute('data-kategori');
-    g.classList.toggle('tersembunyi', adaPaket && cat === 'Cukur & Perawatan');
-  });
   document.querySelectorAll('#bookService input[type=checkbox]').forEach((el) => {
     const dipilih = pilihanBooking.serviceIds.includes(el.value);
     el.checked = dipilih;
-    const kunciSmoothing = adaSmoothing && !dipilih && (el.value === 'L01' || el.value === 'L05');
-    const kunciKeramas = pilihanBooking.serviceIds.includes('L14') && !dipilih && el.value === 'L13';
-    const gantiWarna = adaPewarnaan && ['L04', 'L10', 'L11'].includes(el.value);
-    const gantiSmoothing = el.value === 'L08' && (pilihanBooking.serviceIds.includes('L01') || pilihanBooking.serviceIds.includes('L05'));
-    const gantiKeramas = el.value === 'L14' && pilihanBooking.serviceIds.includes('L13');
-    const kunci = !dipilih && ((penuh && !gantiWarna && !gantiSmoothing && !gantiKeramas) || kunciSmoothing || kunciKeramas);
-    el.disabled = kunci;
+    let alasan = '';
+    if (!dipilih) {
+      if (el.dataset.category === 'Paket' && adaPaket) alasan = 'Hanya boleh memilih satu paket.';
+      else if (el.dataset.category === 'Paket' && adaCukurPerawatan) alasan = 'Paket tidak dapat digabung dengan Cukur & Perawatan.';
+      else if (el.dataset.category === 'Cukur & Perawatan' && adaPaket) alasan = 'Cukur & Perawatan tidak dapat digabung dengan paket.';
+      else if (el.dataset.category === 'Warna & Styling Rambut' && adaStyling) alasan = 'Hanya boleh memilih satu layanan dari kategori ini.';
+      else if (el.value === 'L01' && adaPermingSmoothing) alasan = 'Perming atau Smoothing sudah termasuk cukur gratis.';
+      else if (['L05', 'L08'].includes(el.value) && adaCukurSaja) alasan = 'Perming atau Smoothing sudah termasuk cukur gratis.';
+      else if (el.value === 'L13' && adaKeramasStyling) alasan = 'Keramas sudah termasuk dalam Keramas + Styling Produk.';
+      else if (el.value === 'L14' && adaKeramas) alasan = 'Pilih Keramas atau Keramas + Styling Produk, bukan keduanya.';
+      else if (penuh) alasan = 'Maksimal 3 layanan dalam satu booking.';
+    }
+    el.disabled = alasan !== '';
     const label = el.closest('label');
     if (label) {
       label.classList.toggle('sel', dipilih);
-      label.classList.toggle('locked', kunci);
+      label.classList.toggle('locked', el.disabled);
+      const alasanEl = label.querySelector('.svc-reason');
+      if (alasanEl) alasanEl.textContent = alasan;
     }
   });
   const info = $('svcInfo');
   if (!info) return;
-  if (adaPaket) info.textContent = 'Paket dipilih: layanan satuan disembunyikan. Warna & Styling masih bisa ditambahkan.';
-  else if (adaSmoothing) info.textContent = 'Smoothing sudah termasuk cukur gratis, jadi Cukur Saja dan Perming tidak bisa dipilih.';
-  else if (penuh) info.textContent = 'Maksimal 3 layanan sudah dipilih.';
-  else if (adaPewarnaan) info.textContent = 'Hanya satu layanan pewarnaan: Basic Color, Highlight, atau Warna Full.';
-  else if (pilihanBooking.serviceIds.includes('L14')) info.textContent = 'Keramas + Styling sudah termasuk keramas, jadi Keramas tidak bisa dipilih.';
-  else info.textContent = 'Pilih maksimal 3 layanan satuan. Paket tidak bisa digabung dengan Cukur & Perawatan.';
+  info.textContent = 'Pilih maksimal 3 layanan. Maksimal satu paket; paket tidak bisa digabung dengan Cukur & Perawatan. Dari kategori Warna & Styling Rambut hanya satu layanan yang dapat dipilih. Perming dan Smoothing sudah termasuk cukur gratis. Keramas dan Keramas + Styling Produk tidak dapat dipilih bersamaan.';
 }
 function toggleService(id, el) {
   const s = getService(id);
@@ -79,70 +82,12 @@ function toggleService(id, el) {
     updateSummary();
     return;
   }
-  const pewarnaan = ['L04', 'L10', 'L11'];
-  let list = selectedServices();
-  if (list.some((x) => x.category === 'Paket') && s.category === 'Cukur & Perawatan') {
-    toast('Paket tidak bisa digabung dengan Cukur & Perawatan.');
+  const list = [...selectedServices(), s];
+  const error = validateBookingServices(list);
+  if (error) {
+    toast(error);
     syncServiceChecks();
     return;
-  }
-  if (s.category === 'Paket') {
-    list = list.filter((x) => x.category !== 'Paket' && x.category !== 'Cukur & Perawatan');
-    if (!list.some((x) => x.id === id)) list.push(s);
-    if (list.length > 3) {
-      toast('Maksimal 3 layanan dalam satu booking.');
-      syncServiceChecks();
-      return;
-    }
-  } else if (id === 'L08') {
-    list = list.filter((x) => x.id !== 'L01' && x.id !== 'L05');
-    if (!list.some((x) => x.id === id)) {
-      if (list.length >= 3) {
-        toast('Maksimal 3 layanan dalam satu booking.');
-        syncServiceChecks();
-        return;
-      }
-      list.push(s);
-    }
-  } else if (pewarnaan.includes(id)) {
-    const ganti = list.some((x) => pewarnaan.includes(x.id));
-    list = list.filter((x) => !pewarnaan.includes(x.id));
-    if (list.length >= 3) {
-      toast('Maksimal 3 layanan dalam satu booking.');
-      syncServiceChecks();
-      return;
-    }
-    list.push(s);
-    if (ganti) toast('Hanya satu layanan pewarnaan. Pilihan sebelumnya diganti.');
-  } else if (id === 'L14') {
-    list = list.filter((x) => x.id !== 'L13');
-    if (!list.some((x) => x.id === id)) {
-      if (list.length >= 3) {
-        toast('Maksimal 3 layanan dalam satu booking.');
-        syncServiceChecks();
-        return;
-      }
-      list.push(s);
-    }
-  } else {
-    if (pilihanBooking.serviceIds.includes('L08') && (id === 'L01' || id === 'L05')) {
-      toast('Smoothing sudah termasuk cukur gratis.');
-      syncServiceChecks();
-      return;
-    }
-    if (pilihanBooking.serviceIds.includes('L14') && id === 'L13') {
-      toast('Keramas + Styling sudah termasuk keramas.');
-      syncServiceChecks();
-      return;
-    }
-    if (!list.some((x) => x.id === id)) {
-      if (list.length >= 3) {
-        toast('Maksimal 3 layanan dalam satu booking.');
-        syncServiceChecks();
-        return;
-      }
-      list.push(s);
-    }
   }
   pilihanBooking.serviceIds = list.map((x) => x.id);
   syncServiceChecks();
@@ -239,9 +184,32 @@ function confirmBooking() {
     return renderSlots();
   }
   const list = pilihanBooking.serviceIds.map(getService).filter(Boolean);
-  if (!list.length) {
-    toast('Pilih minimal satu layanan.');
+  const serviceError = validateBookingServices(list);
+  if (serviceError) {
+    toast(serviceError);
     return;
+  }
+  const tanggal = new Date(pilihanBooking.date + 'T00:00:00');
+  if (Number.isNaN(tanggal.getTime()) || toISO(tanggal) !== pilihanBooking.date || pilihanBooking.date < todayISO()) {
+    toast('Tanggal booking tidak valid.');
+    return;
+  }
+  const jadwal = barber.schedule[HARI[tanggal.getDay()]];
+  if (!jadwal) {
+    toast(`${barber.name} libur setiap hari ${HARI[tanggal.getDay()]}.`);
+    return;
+  }
+  const cocokJam = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(pilihanBooking.time);
+  const jam = cocokJam ? Number(cocokJam[1]) : -1;
+  const menit = cocokJam ? Number(cocokJam[2]) : -1;
+  if (!cocokJam || menit % 30 !== 0 || jam < jadwal[0] || jam >= jadwal[1]) {
+    toast('Jam yang dipilih tidak sesuai jadwal pencukur.');
+    return;
+  }
+  const waktuSlot = new Date(`${pilihanBooking.date}T${pilihanBooking.time}:00`);
+  if (pilihanBooking.date === todayISO() && waktuSlot <= new Date()) {
+    toast('Slot waktu ini sudah lewat, silakan pilih jam lain.');
+    return renderSlots();
   }
   const b = {
     id: ++penghitungId,
@@ -291,10 +259,20 @@ function detailBooking(id) {
     <div class="timeline">${hist}</div>
     <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Tutup</button>`);
 }
+function canCancelBooking(b) {
+  if (penggunaAktif.role === 'customer') {
+    return b.customerId === penggunaAktif.id && b.status === 'Diterima' && canCustomerCancel(b);
+  }
+  if (penggunaAktif.role === 'barber') {
+    const barber = daftarPencukur.find((x) => x.userId === penggunaAktif.id);
+    return barber?.id === b.barberId && ['Diterima', 'Hadir'].includes(b.status);
+  }
+  return penggunaAktif.role === 'admin' && ['Diterima', 'Hadir'].includes(b.status);
+}
 function cancelBooking(id) {
   const b = daftarPemesanan.find((x) => x.id === Number(id));
-  if (!b) return;
-  if (!['Diterima', 'Hadir'].includes(b.status)) {
+  if (!penggunaAktif) return toast('Silakan login terlebih dahulu.');
+  if (!b || !canCancelBooking(b)) {
     return toast('Booking ini tidak dapat dibatalkan.');
   }
   if (penggunaAktif.role === 'customer' && !canCustomerCancel(b)) {
@@ -308,6 +286,11 @@ function cancelBooking(id) {
 }
 function barberSet(id, status) {
   const b = daftarPemesanan.find((x) => x.id === Number(id));
+  const transisi = { Diterima: 'Hadir', Hadir: 'Sedang Dilayani', 'Sedang Dilayani': 'Selesai' };
+  const barber = daftarPencukur.find((x) => x.userId === penggunaAktif?.id);
+  if (penggunaAktif?.role !== 'barber' || !barber || !b || b.barberId !== barber.id || transisi[b.status] !== status) {
+    return toast('Perubahan status tidak valid.');
+  }
   changeStatus(b, status, penggunaAktif.name, 'Pembaruan pencukur');
   simpanData();
   toast(`Status ${b.code} -> ${labelStatus(status)}`);
@@ -315,6 +298,7 @@ function barberSet(id, status) {
 }
 function adminChangeStatus(id) {
   const b = daftarPemesanan.find((x) => x.id === Number(id));
+  if (penggunaAktif?.role !== 'admin' || !b) return toast('Anda tidak berhak mengubah status booking ini.');
   const opts = ['Hadir', 'Sedang Dilayani', 'Selesai', 'Dibatalkan', 'Diterima'].filter((s) => s !== b.status);
   const pilihan = prompt(`Koreksi status ${b.code}. Ketik salah satu:\n${opts.join(', ')}`);
   if (pilihan === null) return;
