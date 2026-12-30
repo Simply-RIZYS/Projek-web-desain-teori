@@ -33,6 +33,7 @@ function tabsForRole() {
     ['semua-booking', '📋 Kelola Booking'],
     ['pencukur', '💈 Kelola Pencukur'],
     ['layanan', '🧾 Layanan & Tarif'],
+    ['gallery-model', '🖼️ Kelola Gallery'],
     ['laporan', '📊 Laporan Pemesanan'],
     ['profil', '👤 Profil Saya']
   ];
@@ -53,6 +54,7 @@ function renderDashboard() {
     'semua-booking': tabSemuaBooking,
     pencukur: tabPencukur,
     layanan: tabLayanan,
+    'gallery-model': tabGalleryModel,
     laporan: tabLaporan
   };
   $('dashContent').innerHTML = '';
@@ -101,17 +103,23 @@ function bookingTable(list, showActions) {
   if (!list.length) return '<div class="empty">Belum ada data pemesanan.</div>';
   const rows = list.map((b) => {
     const c = getUser(b.customerId);
+    const model = b.modelId ? getModelCukuran(b.modelId) : null;
+    const modelBadge = model
+      ? `<span class="tag" style="font-size:10px;padding:2px 6px">✂️ ${esc(model.nama)}</span>`
+      : (b.modelLain ? '<span class="tag orange" style="font-size:10px;padding:2px 6px">✂️ Model Lain</span>' : '');
+    const catatanBadge = b.catatanBarber ? ' <span class="tag blue" style="font-size:10px;padding:2px 6px">📝 Catatan</span>' : '';
+    const extraInfo = (modelBadge || catatanBadge) ? `<div style="margin-top:3px">${modelBadge}${catatanBadge}</div>` : '';
     return `<tr>
       <td><b>${b.code}</b><br><small class="muted">${fmtDate(b.date)} ${b.time.replace(':', '.')}</small></td>
       <td>${c ? esc(c.name) : '-'}<br><small class="muted">${c ? esc(c.phone) : ''}</small></td>
-      <td>${getBarber(b.barberId)?.name}</td>
-      <td>${bookingServiceNames(b)}<br><small class="muted">${bookingPrice(b)}</small></td>
+      <td>${getBarber(b.barberId)?.name || '-'}</td>
+      <td>${bookingServiceNames(b)}<br><small class="muted">${bookingPrice(b)}</small>${extraInfo}</td>
       <td>${statusTag(b.status)}</td>
       <td>${showActions ? actionButtons(b) : ''} <button class="btn ghost sm" onclick="detailBooking(${b.id})">Detail</button></td>
     </tr>`;
   }).join('');
   return `<div class="card"><div class="table-wrap"><table>
-    <tr><th>Kode</th><th>Pelanggan</th><th>Pencukur</th><th>Layanan</th><th>Status</th><th>Aksi</th></tr>
+    <tr><th>Kode</th><th>Pelanggan</th><th>Pencukur</th><th>Layanan &amp; Model</th><th>Status</th><th>Aksi</th></tr>
     ${rows}
   </table></div></div>`;
 }
@@ -131,7 +139,12 @@ function toggleMyOnline() {
   if (penggunaAktif.role !== 'barber') return;
   const me = daftarPencukur.find((b) => b.userId === penggunaAktif.id);
   if (!me) return;
+  const pesan = me.online
+    ? 'Ubah status Anda menjadi Offline (Tidak Hadir)? Anda tidak akan menerima booking online.'
+    : 'Ubah status Anda menjadi Online (Hadir)? Anda akan kembali menerima booking online.';
+  if (!confirm(pesan)) return;
   me.online = !me.online;
+  simpanData();
   toast(`Status Anda sekarang ${me.online ? 'Online' : 'Offline'}.`);
   renderDashboard();
 }

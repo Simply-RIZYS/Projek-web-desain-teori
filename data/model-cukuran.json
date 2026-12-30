@@ -1,0 +1,110 @@
+[
+  {
+    "id": "M01",
+    "nama": "Quiff Fade",
+    "kategori": "Laki-laki",
+    "foto": "01-quiff-fade.png",
+    "deskripsi": "Quiff klasik dengan fade bersih di sisi kepala. Rambut atas ditata ke depan-atas untuk tampilan maskulin dan stylish.",
+    "aktif": true,
+    "urutan": 1
+  },
+  {
+    "id": "M02",
+    "nama": "Curly Top High Fade",
+    "kategori": "Laki-laki",
+    "foto": "02-curly-top-high-fade.png",
+    "deskripsi": "High fade sangat bersih dengan bagian atas ikal natural yang penuh volume. Tampilan modern dan berkarakter.",
+    "aktif": true,
+    "urutan": 2
+  },
+  {
+    "id": "M03",
+    "nama": "Pixie Cut",
+    "kategori": "Perempuan",
+    "foto": "03-pixie-cut.png",
+    "deskripsi": "Potongan pixie pendek dan berani. Tampilan edgy dan berkarakter, sangat mudah dirawat setiap hari.",
+    "aktif": true,
+    "urutan": 3
+  },
+  {
+    "id": "M04",
+    "nama": "Comma Hair",
+    "kategori": "Laki-laki",
+    "foto": "04-comma-hair.png",
+    "deskripsi": "Comma hair khas Korea dengan poni melengkung seperti tanda koma. Tampilan soft, trendy, dan cocok untuk wajah oval.",
+    "aktif": true,
+    "urutan": 4
+  },
+  {
+    "id": "M05",
+    "nama": "French Crop",
+    "kategori": "Laki-laki",
+    "foto": "05-french-crop.png",
+    "deskripsi": "French crop dengan poni pendek lurus dan sisi bersih. Tampilan rapi, tegas, dan sangat versatile.",
+    "aktif": true,
+    "urutan": 5
+  },
+  {
+    "id": "M06",
+    "nama": "Pixie Bob",
+    "kategori": "Perempuan",
+    "foto": "06-pixie-bob-wanita.png",
+    "deskripsi": "Perpaduan pixie dan bob untuk tampilan feminin modern. Rambut lebih panjang di bagian depan, pendek bersih di belakang.",
+    "aktif": true,
+    "urutan": 6
+  },
+  {
+    "id": "M07",
+    "nama": "Two Block",
+    "kategori": "Laki-laki",
+    "foto": "07-two-block.png",
+    "deskripsi": "Model rambut Two Block khas Korea: bagian atas panjang dan voluminous, bagian bawah dipangkas pendek bersih. Cocok untuk tampilan modern dan kasual.",
+    "aktif": true,
+    "urutan": 7
+  },
+  {
+    "id": "M08",
+    "nama": "Perm Curly Fringe",
+    "kategori": "Laki-laki",
+    "foto": "08-perm-curly-fringe.png",
+    "deskripsi": "Perming ikal dengan poni depan yang jatuh natural. Tampilan unik dan playful, cocok untuk yang ingin tampil beda.",
+    "aktif": true,
+    "urutan": 8
+  },
+  {
+    "id": "M09",
+    "nama": "Two Block Tebal",
+    "kategori": "Laki-laki",
+    "foto": "09-two-block.png",
+    "deskripsi": "Variasi Two Block dengan rambut atas lebih tebal dan tekstur alami. Volume penuh di bagian atas, sisi bersih rapi.",
+    "aktif": true,
+    "urutan": 9
+  },
+  {
+    "id": "M10",
+    "nama": "Taper Fade",
+    "kategori": "Laki-laki",
+    "foto": "10-taper-fade.png",
+    "deskripsi": "Fade gradasi halus dari atas ke bawah. Tampilan profesional dan rapi, cocok untuk berbagai bentuk wajah dan kesempatan.",
+    "aktif": true,
+    "urutan": 10
+  },
+  {
+    "id": "M11",
+    "nama": "Spiky Textured Crop",
+    "kategori": "Laki-laki",
+    "foto": "11-spiky-textured-crop.png",
+    "deskripsi": "Crop pendek dengan tekstur spiky di bagian atas. Tampilan sporty dan energik, mudah ditata dengan sedikit pomade.",
+    "aktif": true,
+    "urutan": 11
+  },
+  {
+    "id": "M12",
+    "nama": "Side Part",
+    "kategori": "Laki-laki",
+    "foto": "12-side-part.png",
+    "deskripsi": "Belahan samping klasik yang timeless. Rambut disisir rapi ke satu sisi untuk kesan elegan dan formal yang tetap modern.",
+    "aktif": true,
+    "urutan": 12
+  }
+]

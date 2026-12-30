@@ -31,7 +31,12 @@ function renderHome() {
   }).join('');
   $('homeServices').innerHTML = daftarLayanan.slice(0, 3).map(serviceCard).join('');
   const homeGal = $('homeGallery');
-  if (homeGal) homeGal.innerHTML = daftarFoto.slice(0, 4).map(photoCard).join('');
+  if (homeGal) {
+    const models = modelCukuranAktif().slice(0, 4);
+    homeGal.innerHTML = models.length
+      ? models.map((m) => `<a class="photo-card" href="gallery.html?model=${encodeURIComponent(m.id)}" title="${esc(m.nama)}"><img src="${encodeURI(m.fotoUrl)}" alt="${esc(m.nama)}" loading="lazy"></a>`).join('')
+      : daftarFoto.slice(0, 4).map(photoCard).join('');
+  }
 }
 function serviceCard(s) {
   return `<div class="card">
@@ -74,9 +79,210 @@ function barberCard(b) {
     ${rows}
   </div>`;
 }
+let filterGalleri = 'Laki-laki';
+let galleryKeyBound = false;
+
+function modelCard(m) {
+  const dipilih = ambilModelTerpilih() === m.id;
+  return `<div class="model-card${dipilih ? ' terpilih' : ''}" data-kategori="${esc(m.kategori)}" onclick="bukaDetailModel('${esc(m.id)}')">
+    <div class="model-card-img">
+      <img src="${encodeURI(m.fotoUrl)}" alt="${esc(m.nama)}" loading="lazy">
+      ${dipilih ? '<span class="model-card-picked">✓ Dipilih</span>' : ''}
+    </div>
+    <div class="model-card-info">
+      <div class="model-card-top">
+        <span class="tag ${m.kategori === 'Perempuan' ? 'pink' : 'blue'}">${esc(m.kategori)}</span>
+      </div>
+      <h4 class="model-card-nama">${esc(m.nama)}</h4>
+      <p class="model-card-desc">${esc(m.deskripsi)}</p>
+    </div>
+  </div>`;
+}
+
 function renderGallery() {
   const gGrid = $('galleryGrid');
-  if (gGrid) gGrid.innerHTML = daftarFoto.map(photoCard).join('');
+  if (!gGrid) return;
+  if (!galleryKeyBound) {
+    galleryKeyBound = true;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('galleryDetail')?.classList.contains('aktif')) {
+        tutupDetailModel();
+      }
+    });
+  }
+  const params = new URLSearchParams(location.search);
+  const urlModel = params.get('model');
+  const urlKat = params.get('kategori');
+  if (urlKat && ['Laki-laki', 'Perempuan'].includes(urlKat)) {
+    filterGalleri = urlKat;
+  } else if (urlModel) {
+    const target = getModelCukuran(urlModel);
+    if (target && target.aktif) filterGalleri = target.kategori;
+  }
+
+  const aktif = modelCukuranAktif();
+  const tampil = aktif.filter((m) => m.kategori === filterGalleri);
+  document.querySelectorAll('.gallery-filter-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.filter === filterGalleri);
+  });
+  if (!tampil.length) {
+    gGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">Belum ada model untuk kategori ini.</div>';
+    return;
+  }
+  gGrid.innerHTML = tampil.map((m) => modelCard(m)).join('');
+
+  if (urlModel && getModelCukuran(urlModel)?.aktif) {
+    history.replaceState(null, '', 'gallery.html');
+    bukaDetailModel(urlModel);
+  }
+}
+
+function setFilterGalleri(f) {
+  filterGalleri = f;
+  renderGallery();
+}
+
+function bukaDetailModel(id) {
+  const m = getModelCukuran(id);
+  if (!m) return;
+
+  const overlay = $('galleryDetail');
+  if (overlay) {
+    const daftarKategori = modelCukuranAktif().filter((item) => item.kategori === m.kategori);
+    const idx = Math.max(0, daftarKategori.findIndex((item) => item.id === m.id));
+    const prev = daftarKategori.length > 2 ? daftarKategori[(idx - 1 + daftarKategori.length) % daftarKategori.length] : null;
+    const next = daftarKategori.length > 1 ? daftarKategori[(idx + 1) % daftarKategori.length] : null;
+    const sudahDipilih = ambilModelTerpilih() === m.id;
+
+    overlay.innerHTML = `
+      <div class="gd-topbar">
+        <div class="wrap gd-topbar-in">
+          <button type="button" class="gd-back-btn" onclick="tutupDetailModel()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            Kembali ke Gallery
+          </button>
+          <span class="gd-counter">${idx + 1} / ${daftarKategori.length} • ${esc(m.kategori)}</span>
+        </div>
+      </div>
+
+      <div class="wrap gd-main">
+        <div class="gd-card">
+          <div class="gd-photo-stage">
+            <img class="gd-photo-bg" src="${encodeURI(m.fotoUrl)}" alt="" aria-hidden="true">
+            <img class="gd-photo-img" src="${encodeURI(m.fotoUrl)}" alt="${esc(m.nama)}">
+          </div>
+
+          <div class="gd-content">
+            <div class="gd-header">
+              <div class="gd-meta-row">
+                <span class="tag ${m.kategori === 'Perempuan' ? 'pink' : 'blue'}">${esc(m.kategori)}</span>
+                <span class="gd-code">Model ${esc(m.id)}</span>
+                ${sudahDipilih ? '<span class="tag green">✓ Sedang Dipilih</span>' : ''}
+              </div>
+              <h2 class="gd-title">${esc(m.nama)}</h2>
+              <div class="gd-gold-line"></div>
+            </div>
+
+            <div class="gd-desc-card">
+              <div class="gd-label">Deskripsi Model Rambut</div>
+              <p class="gd-desc">${esc(m.deskripsi)}</p>
+            </div>
+
+            <div class="gd-highlights">
+              <div class="gd-hl-item">
+                <span class="gd-hl-icon">✂️</span>
+                <div>
+                  <small>Referensi Barber</small>
+                  <b>Foto &amp; nama model langsung dikirim ke barber saat booking</b>
+                </div>
+              </div>
+              <div class="gd-hl-item">
+                <span class="gd-hl-icon">⏱️</span>
+                <div>
+                  <small>Estimasi Pengerjaan</small>
+                  <b>± 30 Menit per sesi (bisa ditambah layanan lain)</b>
+                </div>
+              </div>
+              <div class="gd-hl-item">
+                <span class="gd-hl-icon">📝</span>
+                <div>
+                  <small>Kustomisasi Bebas</small>
+                  <b>Dapat menambahkan catatan panjang / ketipisan di form booking</b>
+                </div>
+              </div>
+            </div>
+
+            <div class="gd-actions">
+              <button type="button" class="btn gd-btn-book" onclick="bookingModelIni('${esc(m.id)}')">
+                📅 Booking Model Ini
+              </button>
+              <button type="button" class="btn dark gd-btn-pick" onclick="pilihModelDariGallery('${esc(m.id)}');tutupDetailModel()">
+                ${sudahDipilih ? '✓ Model Terpilih' : '✅ Pilih Model Ini'}
+              </button>
+            </div>
+            <p class="gd-hint">Klik <b>Booking Model Ini</b> untuk langsung menuju form booking dengan model ini otomatis terpilih.</p>
+          </div>
+        </div>
+
+        ${(prev || next) ? `<div class="gd-nav-footer${!prev ? ' single' : ''}">
+          ${prev ? `<button type="button" class="gd-nav-btn" onclick="bukaDetailModel('${esc(prev.id)}')">
+            <span>← Sebelumnya</span>
+            <b>${esc(prev.nama)}</b>
+          </button>` : ''}
+          ${next ? `<button type="button" class="gd-nav-btn gd-nav-next" onclick="bukaDetailModel('${esc(next.id)}')">
+            <span>${prev ? 'Berikutnya →' : 'Model Lainnya →'}</span>
+            <b>${esc(next.nama)}</b>
+          </button>` : ''}
+        </div>` : ''}
+      </div>`;
+
+    overlay.classList.add('aktif');
+    overlay.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+  } else {
+    openModal(`<div class="detail-model">
+      <div class="detail-model-stage"><img src="${encodeURI(m.fotoUrl)}" alt="${esc(m.nama)}" class="detail-model-img"></div>
+      <div class="detail-model-body">
+        <span class="tag ${m.kategori === 'Perempuan' ? 'pink' : 'blue'}" style="margin-bottom:6px;display:inline-block">${esc(m.kategori)}</span>
+        <h2 class="detail-model-nama">${esc(m.nama)}</h2>
+        <p class="detail-model-desc">${esc(m.deskripsi)}</p>
+        <div class="detail-model-actions">
+          <button class="btn" onclick="pilihModelDariGallery('${esc(m.id)}');closeModal()">✅ Pilih Model Ini</button>
+          <button class="btn dark" onclick="bookingModelIni('${esc(m.id)}')">📅 Booking Model Ini</button>
+          <button class="btn ghost" onclick="closeModal()">Tutup</button>
+        </div>
+      </div>
+    </div>`);
+  }
+}
+function tutupDetailModel() {
+  const overlay = $('galleryDetail');
+  if (overlay) {
+    overlay.classList.remove('aktif');
+    overlay.innerHTML = '';
+  }
+  document.body.style.overflow = '';
+}
+
+function pilihModelDariGallery(id) {
+  simpanModelTerpilih(id);
+  const m = getModelCukuran(id);
+  renderGallery();
+  toast('Model ' + (m ? m.nama : id) + ' dipilih. Anda dapat langsung menuju menu Booking.');
+}
+
+function bookingModelIni(id) {
+  simpanModelTerpilih(id);
+  tutupDetailModel();
+  closeModal();
+  if (!penggunaAktif) {
+    try { sessionStorage.setItem(KEY_REDIRECT_BOOKING, '1'); } catch (e) {}
+    toast('Silakan login terlebih dahulu untuk melanjutkan booking model ini.');
+    return showPage('login');
+  }
+  if (penggunaAktif.role !== 'customer') return toast('Hanya akun pelanggan yang dapat memesan slot.');
+  if (!daftarPencukur.some((b) => b.online)) return toast('Belum ada pencukur yang online saat ini.');
+  location.href = 'pemesanan.html?model=' + encodeURIComponent(id);
 }
 function renderSchedule() {
   $('scheduleTables').innerHTML = daftarPencukur.map(barberCard).join('');

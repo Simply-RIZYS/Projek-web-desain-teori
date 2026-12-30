@@ -8,7 +8,8 @@ function goBooking() {
   location.href = 'pemesanan.html';
 }
 function initBookingForm() {
-  pilihanBooking = { barberId: null, serviceIds: [], date: '', time: '' };
+  const preModelId = ambilModelTerpilih();
+  pilihanBooking = { barberId: null, serviceIds: [], date: '', time: '', modelId: preModelId, modelLain: '', catatanBarber: '' };
   const barberOnline = daftarPencukur.filter((b) => b.online);
   $('bookBarberPick').innerHTML = barberOnline.length
     ? barberOnline.map((b) => `
@@ -31,6 +32,18 @@ function initBookingForm() {
   d.min = todayISO();
   d.value = todayISO();
   pilihanBooking.date = d.value;
+  const rdGallery = $('radioModelGallery');
+  const fmLain = $('formModelLain');
+  if (rdGallery) rdGallery.checked = true;
+  if (fmLain) fmLain.style.display = 'none';
+  renderBookModelPick();
+  if (preModelId) {
+    const listBox = document.querySelector('#bookModelPick .book-model-list');
+    const listEl = listBox?.querySelector('.book-model-item.sel');
+    if (listBox && listEl) {
+      listBox.scrollTop = Math.max(0, listEl.offsetTop - listBox.offsetTop - 40);
+    }
+  }
 }
 function selectedServices() {
   return pilihanBooking.serviceIds.map(getService).filter(Boolean);
@@ -93,6 +106,129 @@ function toggleService(id, el) {
   syncServiceChecks();
   updateSummary();
 }
+function renderBookModelPick() {
+  const box = $('bookModelPick');
+  if (!box) return;
+
+  const semua = modelCukuranAktif();
+  const terpilihId = pilihanBooking.modelId || '';
+  const model = terpilihId ? getModelCukuran(terpilihId) : null;
+
+  const kelompok = {};
+  semua.forEach((m) => {
+    if (!kelompok[m.kategori]) kelompok[m.kategori] = [];
+    kelompok[m.kategori].push(m);
+  });
+
+  let listHtml = '';
+  Object.entries(kelompok).forEach(([kat, list]) => {
+    listHtml += `<div class="book-model-kat-label">${esc(kat)}</div>`;
+    list.forEach((m) => {
+      const checked = m.id === terpilihId ? 'checked' : '';
+      listHtml += `<label class="book-model-item${m.id === terpilihId ? ' sel' : ''}">
+        <input type="radio" name="bookModelRadio" value="${esc(m.id)}" ${checked}
+          onchange="piliModelBooking('${esc(m.id)}')">
+        <span class="book-model-nama">${esc(m.nama)}</span>
+        ${m.id === terpilihId ? '<span class="tag green" style="font-size:10px;padding:2px 7px">Dipilih</span>' : ''}
+      </label>`;
+    });
+  });
+
+  const headerHtml = model
+    ? `<div class="booking-model-thumb">
+        <img src="${encodeURI(model.fotoUrl)}" alt="${esc(model.nama)}" class="booking-model-thumb-img">
+        <div class="booking-model-thumb-info">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="tag ${model.kategori === 'Perempuan' ? 'pink' : 'blue'}" style="font-size:11px">${esc(model.kategori)}</span>
+            <span class="small muted">Model terpilih</span>
+          </div>
+          <b>${esc(model.nama)}</b>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+            <button type="button" class="btn sm ghost" onclick="lihatPreviewModel('${esc(model.id)}')">👁️ Lihat Preview</button>
+            <button type="button" class="btn sm red" onclick="gantiModel()">Ganti / Hapus</button>
+          </div>
+        </div>
+      </div>`
+    : `<div class="book-model-kosong">
+        <span>Belum memilih model cukuran. Anda dapat memilih model dari Gallery atau berkonsultasi langsung dengan barber.</span>
+        <a class="btn sm" style="display:inline-flex;vertical-align:middle;padding:5px 12px;font-size:12px;text-decoration:none"
+          href="gallery.html">Lihat Gallery →</a>
+       </div>`;
+
+  box.innerHTML = headerHtml + `<div class="book-model-list">${listHtml}</div>`;
+  updateSummary();
+}
+
+function piliModelBooking(id) {
+  simpanModelTerpilih(id);
+  if (id) {
+    const rdGallery = $('radioModelGallery');
+    const fmLain = $('formModelLain');
+    const inp = $('inputModelLain');
+    if (rdGallery) rdGallery.checked = true;
+    if (fmLain) fmLain.style.display = 'none';
+    pilihanBooking.modelLain = '';
+    if (inp) inp.value = '';
+  }
+  renderBookModelPick();
+}
+
+function lihatPreviewModel(id) {
+  const m = getModelCukuran(id);
+  if (!m) return;
+  openModal(`<div class="detail-model">
+    <div class="detail-model-stage">
+      <img src="${encodeURI(m.fotoUrl)}" alt="${esc(m.nama)}" class="detail-model-img">
+    </div>
+    <div class="detail-model-body">
+      <span class="tag ${m.kategori === 'Perempuan' ? 'pink' : 'blue'}" style="margin-bottom:6px;display:inline-block">${esc(m.kategori)}</span>
+      <h2 class="detail-model-nama">${esc(m.nama)}</h2>
+      <p class="detail-model-desc">${esc(m.deskripsi)}</p>
+      <div class="detail-model-actions">
+        <a class="btn dark" href="gallery.html?model=${encodeURIComponent(m.id)}">Buka di Gallery</a>
+        <button type="button" class="btn ghost" onclick="closeModal()">Tutup</button>
+      </div>
+    </div>
+  </div>`);
+}
+
+function gantiModel() {
+  simpanModelTerpilih(null);
+  renderBookModelPick();
+  toast('Pilihan model dihapus. Silakan pilih dari daftar atau buka Gallery.');
+}
+
+function syncPilihanModelRadio() {
+  const rdLain = $('radioModelLain');
+  const fmLain = $('formModelLain');
+  if (!rdLain || !fmLain) return;
+  const pakaiLain = rdLain.checked;
+  fmLain.style.display = pakaiLain ? '' : 'none';
+  if (pakaiLain) {
+    if (pilihanBooking.modelId) {
+      simpanModelTerpilih(null);
+      renderBookModelPick();
+    }
+  } else {
+    pilihanBooking.modelLain = '';
+    const inp = $('inputModelLain');
+    if (inp) inp.value = '';
+  }
+  updateSummary();
+}
+
+function updateModelLain() {
+  const v = $('inputModelLain');
+  pilihanBooking.modelLain = v ? v.value : '';
+  updateSummary();
+}
+
+function updateCatatanBarber() {
+  const v = $('inputCatatanBarber');
+  pilihanBooking.catatanBarber = v ? v.value : '';
+  updateSummary();
+}
+
 function pickBarber(id) {
   pilihanBooking.barberId = id;
   pilihanBooking.time = '';
@@ -163,12 +299,26 @@ function updateSummary() {
   }
   const b = getBarber(pilihanBooking.barberId);
   const list = pilihanBooking.serviceIds.map(getService).filter(Boolean);
+  const model = pilihanBooking.modelId ? getModelCukuran(pilihanBooking.modelId) : null;
+  const modelLain = (pilihanBooking.modelLain || '').trim();
+  const catatan = (pilihanBooking.catatanBarber || '').trim();
+  let modelRow = '';
+  if (model) {
+    modelRow = `<tr><td class="muted">Model Cukuran</td><td><div style="display:flex;align-items:center;gap:8px"><img src="${encodeURI(model.fotoUrl)}" alt="${esc(model.nama)}" style="width:42px;height:50px;object-fit:cover;object-position:top center;border-radius:6px;border:1px solid var(--line)"><div><b>${esc(model.nama)}</b><br><span class="small muted">${esc(model.kategori)}</span></div></div></td></tr>`;
+  } else {
+    modelRow = `<tr><td class="muted">Model Cukuran</td><td class="small muted">Tidak memilih model Gallery</td></tr>`;
+  }
+  const modelLainRow = modelLain ? `<tr><td class="muted">Model Lain</td><td><b>${esc(modelLain)}</b></td></tr>` : '';
+  const catatanRow = catatan ? `<tr><td class="muted">Catatan Barber</td><td class="small"><b>${esc(catatan)}</b></td></tr>` : '';
   $('bookSummary').innerHTML = `<table>
     <tr><td class="muted">Pencukur</td><td><b>${b.name}</b></td></tr>
+    ${modelRow}
+    ${modelLainRow}
     <tr><td class="muted">Layanan</td><td><b>${list.map((s) => esc(s.name) + ' — ' + priceLabel(s)).join('<br>')}</b></td></tr>
     ${list.some((s) => s.category === 'Paket') ? `<tr><td class="muted">Termasuk</td><td class="small">${esc(list.find((s) => s.category === 'Paket').desc)}</td></tr>` : ''}
     <tr><td class="muted">Tanggal</td><td><b>${fmtDate(pilihanBooking.date)}</b></td></tr>
     <tr><td class="muted">Waktu</td><td><b>${pilihanBooking.time.replace(':', '.')} (30 menit)</b></td></tr>
+    ${catatanRow}
     <tr><td class="muted">Total</td><td><b>${bookingTotalLabel(list)}</b> (Bayar di tempat)</td></tr>
     <tr><td class="muted">Status</td><td>${statusTag('Diterima')} (Otomatis)</td></tr>
   </table>`;
@@ -218,6 +368,9 @@ function confirmBooking() {
     barberId: pilihanBooking.barberId,
     serviceId: list[0].id,
     serviceIds: list.map((s) => s.id),
+    modelId: pilihanBooking.modelId || null,
+    modelLain: (pilihanBooking.modelLain || '').trim(),
+    catatanBarber: (pilihanBooking.catatanBarber || '').trim(),
     date: pilihanBooking.date,
     time: pilihanBooking.time,
     status: 'Diterima',
@@ -232,6 +385,7 @@ function confirmBooking() {
   if (barber.userId && barber.userId !== 2 && barber.userId !== penggunaAktif.id) {
     notify(barber.userId, `Booking baru untuk Anda: ${b.code}, ${fmtDate(b.date)} jam ${b.time}.`);
   }
+  simpanModelTerpilih(null);
   tabAktif = 'booking-saya';
   simpanData();
   flash(`Booking sukses! Kode: ${b.code}`);
@@ -242,19 +396,42 @@ function detailBooking(id) {
   const b = daftarPemesanan.find((x) => x.id === Number(id));
   if (!b) return;
   const c = getUser(b.customerId);
+  const model = b.modelId ? getModelCukuran(b.modelId) : null;
   const hist = b.history.map((h) => `
     <div><b>${labelStatus(h.status)}</b> — oleh ${esc(h.by)}<br>
     <small class="muted">${new Date(h.time).toLocaleTimeString('id-ID')} ${h.reason ? '(' + esc(h.reason) + ')' : ''}</small></div>
   `).join('');
+  const modelRow = model
+    ? `<tr><td class="muted">Model Cukuran</td><td>
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <img src="${encodeURI(model.fotoUrl)}" alt="${esc(model.nama)}" style="width:64px;height:78px;flex-shrink:0;object-fit:cover;object-position:top center;border-radius:8px;border:1px solid var(--line)">
+        <div>
+          <b>${esc(model.nama)}</b> <span class="tag ${model.kategori === 'Perempuan' ? 'pink' : 'blue'}" style="font-size:11px">${esc(model.kategori)}</span>
+          ${model.aktif === false ? '<span class="tag gray" style="font-size:10px">Nonaktif</span>' : ''}
+          <br><span class="small muted">${esc(model.deskripsi)}</span>
+        </div>
+      </div>
+    </td></tr>`
+    : `<tr><td class="muted">Model Cukuran</td><td class="small muted">Tidak memilih model Gallery</td></tr>`;
+  const modelLainRow = b.modelLain ? `<tr><td class="muted">Model Lain</td><td><b>${esc(b.modelLain)}</b></td></tr>` : '';
+  const catatanBox = b.catatanBarber
+    ? `<div class="booking-catatan-box">
+        <div class="booking-catatan-title">📝 Catatan Khusus untuk Barber</div>
+        <p>${esc(b.catatanBarber)}</p>
+      </div>`
+    : '';
   openModal(`<h3>Detail Pemesanan ${b.code}</h3>
     <table>
       <tr><td class="muted">Pelanggan</td><td><b>${c ? esc(c.name) : '-'}</b> (${c ? esc(c.phone) : '-'})</td></tr>
-      <tr><td class="muted">Pencukur</td><td>${getBarber(b.barberId)?.name}</td></tr>
+      <tr><td class="muted">Pencukur</td><td><b>${getBarber(b.barberId)?.name || '-'}</b></td></tr>
+      ${modelRow}
+      ${modelLainRow}
       <tr><td class="muted">Layanan</td><td><b>${bookingServiceNames(b)}</b></td></tr>
       <tr><td class="muted">Total</td><td>${bookingPrice(b)}</td></tr>
       <tr><td class="muted">Waktu</td><td>${fmtDate(b.date)}, ${b.time.replace(':', '.')}</td></tr>
       <tr><td class="muted">Status</td><td>${statusTag(b.status)}</td></tr>
     </table>
+    ${catatanBox}
     <h4 style="margin:14px 0 8px">Riwayat Status</h4>
     <div class="timeline">${hist}</div>
     <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Tutup</button>`);

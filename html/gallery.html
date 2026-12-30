@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
   <title>Gallery — ALS Brother</title>
-  <link rel="stylesheet" href="../css/style.css?v=12">
+  <link rel="stylesheet" href="../css/style.css?v=14">
 </head>
 
 
@@ -33,9 +33,9 @@
           <button class="btn-nav-register" onclick="showPage('register')">Daftar</button>
         </div>
         <div class="menu-akun menu-pelanggan">
-          <button class="bell" onclick="showPage('notifications')" title="Notifikasi" aria-label="Notifikasi">🔔<span class="badge-dot nav-notif"></span></button>
           <button class="btn-nav-register" onclick="goBooking()">Booking</button>
           <button onclick="openDashboard()">Dashboard</button>
+          <button class="bell" onclick="showPage('notifications')" title="Notifikasi" aria-label="Notifikasi">🔔<span class="badge-dot nav-notif"></span></button>
           <span class="userchip"><span class="avatar nav-awal"></span><span class="nav-nama"></span></span>
           <button onclick="doLogout()">Logout</button>
         </div>
@@ -54,28 +54,34 @@
     <section class="page" id="page-gallery">
       <div class="wrap">
         <div class="section-head">
-          <h2>Hasil Cukur</h2>
+          <h2>Katalog Model Cukuran</h2>
+          <div class="gallery-filter">
+            <button class="gallery-filter-btn active" data-filter="Laki-laki" onclick="setFilterGalleri('Laki-laki')">Laki-laki</button>
+            <button class="gallery-filter-btn" data-filter="Perempuan" onclick="setFilterGalleri('Perempuan')">Perempuan</button>
+          </div>
         </div>
-        <div class="photo-grid" id="galleryGrid"></div>
+        <div class="model-grid" id="galleryGrid"></div>
       </div>
     </section>
   </main>
 
   <footer id="appFooter"></footer>
 
+  <!-- Fullscreen Model Detail Overlay -->
+  <div id="galleryDetail" class="gallery-detail-overlay" role="dialog" aria-modal="true" aria-label="Detail Model Cukuran"></div>
+
   <div class="modal" id="modal">
     <div class="modal-box" id="modalBox"></div>
   </div>
   <div class="toast" id="toast"></div>
 
-  
-  <script src="../js/01-inti.js?v=12"></script>
-  <script src="../js/02-publik.js?v=12"></script>
-  <script src="../js/03-akun.js?v=12"></script>
+  <script src="../js/01-inti.js?v=14"></script>
+  <script src="../js/02-publik.js?v=14"></script>
+  <script src="../js/03-akun.js?v=14"></script>
   <script src="../js/04-aturan-booking.js?v=1"></script>
-  <script src="../js/04-booking.js?v=12"></script>
-  <script src="../js/05-dasbor.js?v=12"></script>
-  <script src="../js/06-admin.js?v=12"></script>
+  <script src="../js/04-booking.js?v=15"></script>
+  <script src="../js/05-dasbor.js?v=14"></script>
+  <script src="../js/06-admin.js?v=14"></script>
 </body>
 
 </html>

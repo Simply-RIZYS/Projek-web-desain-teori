@@ -14,6 +14,14 @@ function doLogin() {
   penggunaAktif = user;
   simpanData();
   flash(`Login berhasil! Selamat datang, ${user.name}.`);
+  const lanjutBooking = sessionStorage.getItem(KEY_REDIRECT_BOOKING);
+  if (lanjutBooking) {
+    sessionStorage.removeItem(KEY_REDIRECT_BOOKING);
+    if (user.role === 'customer') {
+      location.href = 'pemesanan.html';
+      return;
+    }
+  }
   location.href = 'dasbor.html';
 }
 function doRegister() {
@@ -54,11 +62,19 @@ function doRegister() {
   notify(u.id, 'Akun berhasil dibuat. Selamat datang di ALS Brother!');
   simpanData();
   flash(`Pendaftaran berhasil! Halo ${name}.`);
+  const lanjutBooking = sessionStorage.getItem(KEY_REDIRECT_BOOKING);
+  if (lanjutBooking) {
+    sessionStorage.removeItem(KEY_REDIRECT_BOOKING);
+    location.href = 'pemesanan.html';
+    return;
+  }
   location.href = 'dasbor.html';
 }
 function doLogout() {
+  if (!confirm('Apakah Anda yakin ingin keluar dari akun?')) return;
   const nama = penggunaAktif ? penggunaAktif.name : 'pengguna';
   closeModal();
+  sessionStorage.removeItem(KEY_REDIRECT_BOOKING);
   penggunaAktif = null;
   tabAktif = 'ringkasan';
   simpanData();

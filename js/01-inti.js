@@ -10,12 +10,14 @@ let daftarLiburKhusus = [];
 let daftarPemesanan = [];
 let daftarNotifikasi = [];
 let penggunaAktif = null;
-let pilihanBooking = { barberId: null, serviceIds: [], date: '', time: '' };
+let pilihanBooking = { barberId: null, serviceIds: [], date: '', time: '', modelId: null, modelLain: '', catatanBarber: '' };
 let tabAktif = 'ringkasan';
 let penghitungId = 104;
 let daftarFoto = [];
+let daftarModelCukuran = [];
 let dataSiap = false;
 let janjiData = null;
+const resolveFotoUrl = (f) => (!f ? '' : (/^(data:|https?:|\.\.\/|\/)/i.test(f) ? f : FOTO_BASE + f));
 function terapkanData(d) {
   VERSI_DATA = d.versi || 1;
   KATEGORI_LAYANAN = d.kategoriLayanan || [];
@@ -25,7 +27,11 @@ function terapkanData(d) {
   daftarLiburKhusus = d.liburKhusus || [];
   daftarPemesanan = d.pemesanan || [];
   daftarNotifikasi = d.notifikasi || [];
-  daftarFoto = (d.foto || []).map((f) => FOTO_BASE + f);
+  daftarFoto = (d.foto || []).map(resolveFotoUrl);
+  daftarModelCukuran = (d.modelCukuran || []).map((m) => ({
+    ...m,
+    fotoUrl: resolveFotoUrl(m.foto)
+  }));
   if (typeof d.penghitungId === 'number') penghitungId = d.penghitungId;
   muatData();
   dataSiap = true;
@@ -66,10 +72,11 @@ function muatDataJSON() {
     ambilJSON('pengguna.json'),
     ambilJSON('pencukur.json'),
     ambilJSON('layanan.json'),
-    ambilJSON('libur-khusus.json'),
+    ambilJSON('libur-khusus.json').catch(() => []),
     ambilJSON('pemesanan.json'),
     ambilJSON('notifikasi.json'),
-    ambilJSON('foto.json')
+    ambilJSON('foto.json'),
+    ambilJSON('model-cukuran.json')
   ])
     .then((hasil) => {
       terapkanData({
@@ -82,7 +89,8 @@ function muatDataJSON() {
         liburKhusus: hasil[5],
         pemesanan: hasil[6],
         notifikasi: hasil[7],
-        foto: hasil[8]
+        foto: hasil[8],
+        modelCukuran: hasil[9]
       });
     })
     .catch((e) => {
@@ -102,6 +110,7 @@ function simpanData() {
       layanan: daftarLayanan,
       pemesanan: daftarPemesanan,
       notifikasi: daftarNotifikasi,
+      modelCukuran: daftarModelCukuran.map((m) => { const { fotoUrl, ...rest } = m; return rest; }),
       aktifId: penggunaAktif ? penggunaAktif.id : null,
       penghitungId: penghitungId,
       tabAktif: tabAktif
@@ -129,6 +138,9 @@ function muatData() {
     if (Array.isArray(d.layanan)) daftarLayanan = d.layanan;
     if (Array.isArray(d.pemesanan)) daftarPemesanan = d.pemesanan;
     if (Array.isArray(d.notifikasi)) daftarNotifikasi = d.notifikasi;
+    if (Array.isArray(d.modelCukuran)) {
+      daftarModelCukuran = d.modelCukuran.map((m) => ({ ...m, fotoUrl: resolveFotoUrl(m.foto) }));
+    }
     if (typeof d.penghitungId === 'number') penghitungId = d.penghitungId;
     if (d.tabAktif) tabAktif = d.tabAktif;
     if (d.aktifId) penggunaAktif = daftarPengguna.find((u) => u.id === d.aktifId) || null;
@@ -208,6 +220,29 @@ function notify(userId, text) {
 function addHistory(b, status, by, reason = '') {
   b.history.push({ time: new Date(), status, by, reason });
 }
+const KEY_MODEL_PILIHAN = 'als_selected_model';
+const KEY_REDIRECT_BOOKING = 'als_redirect_booking';
+function simpanModelTerpilih(id) {
+  pilihanBooking.modelId = id || null;
+  try {
+    if (id) sessionStorage.setItem(KEY_MODEL_PILIHAN, id);
+    else sessionStorage.removeItem(KEY_MODEL_PILIHAN);
+  } catch (e) {}
+}
+function ambilModelTerpilih() {
+  let id = null;
+  try {
+    const params = new URLSearchParams(location.search);
+    id = params.get('model') || sessionStorage.getItem(KEY_MODEL_PILIHAN) || null;
+  } catch (e) {}
+  if (!id) return null;
+  const aktif = modelCukuranAktif().find((m) => m.id === id);
+  return aktif ? aktif.id : null;
+}
+
+const getModelCukuran = (id) => daftarModelCukuran.find((m) => m.id === id);
+const modelCukuranAktif = () => [...daftarModelCukuran].filter((m) => m.aktif).sort((a, b) => (a.urutan || 99) - (b.urutan || 99));
+
 function changeStatus(b, status, byName, reason = '') {
   b.status = status;
   addHistory(b, status, byName, reason);

@@ -12,10 +12,10 @@ const gabungan = {
   pengguna: baca('pengguna.json'),
   pencukur: baca('pencukur.json'),
   layanan: baca('layanan.json'),
-  liburKhusus: baca('libur-khusus.json'),
   pemesanan: baca('pemesanan.json'),
   notifikasi: baca('notifikasi.json'),
-  foto: baca('foto.json')
+  foto: baca('foto.json'),
+  modelCukuran: baca('model-cukuran.json')
 };
 
 fs.writeFileSync(
@@ -24,4 +24,4 @@ fs.writeFileSync(
   'utf8'
 );
 
-console.log('als-data.js diperbarui dari 9 file JSON');
+console.log('als-data.js diperbarui dari 10 file JSON');

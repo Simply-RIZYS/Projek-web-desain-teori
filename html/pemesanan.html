@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
   <title>Booking Online — ALS Brother</title>
-  <link rel="stylesheet" href="../css/style.css?v=13">
+  <link rel="stylesheet" href="../css/style.css?v=14">
 </head>
 
 
@@ -33,9 +33,9 @@
           <button class="btn-nav-register" onclick="showPage('register')">Daftar</button>
         </div>
         <div class="menu-akun menu-pelanggan">
-          <button class="bell" onclick="showPage('notifications')" title="Notifikasi" aria-label="Notifikasi">🔔<span class="badge-dot nav-notif"></span></button>
           <button class="btn-nav-register" onclick="goBooking()">Booking</button>
           <button onclick="openDashboard()">Dashboard</button>
+          <button class="bell" onclick="showPage('notifications')" title="Notifikasi" aria-label="Notifikasi">🔔<span class="badge-dot nav-notif"></span></button>
           <span class="userchip"><span class="avatar nav-awal"></span><span class="nav-nama"></span></span>
           <button onclick="doLogout()">Logout</button>
         </div>
@@ -64,13 +64,43 @@
             <div class="field"><label>1. Pilih Pencukur</label>
               <div class="grid g2" id="bookBarberPick"></div>
             </div>
-            <div class="field"><label>2. Pilih Layanan (maksimal 3)</label>
+
+            <div class="field">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px">
+                <label style="margin:0">2. Pilih Model Cukuran <span class="tag" style="font-size:11px;vertical-align:middle">Opsional</span></label>
+                <a href="gallery.html" class="small" style="color:var(--gold);font-weight:700;text-decoration:none">Buka Katalog Foto →</a>
+              </div>
+              <div id="bookModelPick"></div>
+              <div class="booking-model-lain" id="fieldModelLain" style="margin-top:12px">
+                <h4 style="margin-bottom:8px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.04em;color:var(--dark)">TIDAK MENEMUKAN MODEL YANG SESUAI?</h4>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+                  <label style="display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;cursor:pointer;margin:0">
+                    <input type="radio" name="pilihanModel" value="gallery" id="radioModelGallery" onchange="syncPilihanModelRadio()" style="width:auto;accent-color:var(--gold)" checked> Gunakan model dari Gallery
+                  </label>
+                  <label style="display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;cursor:pointer;margin:0">
+                    <input type="radio" name="pilihanModel" value="lain" id="radioModelLain" onchange="syncPilihanModelRadio()" style="width:auto;accent-color:var(--gold)"> Ingin model lain di luar Gallery
+                  </label>
+                </div>
+                <div id="formModelLain" style="display:none">
+                  <div class="field">
+                    <label>Model lain yang diinginkan:</label>
+                    <textarea id="inputModelLain" rows="2" placeholder="Contoh: Saya ingin model Low Taper Fade dengan bagian atas tetap panjang, atau jelaskan model rambut yang Anda inginkan..." oninput="updateModelLain()"></textarea>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Catatan khusus untuk Barber:</label>
+                  <textarea id="inputCatatanBarber" rows="2" placeholder="Berikan keterangan tambahan kepada barber, seperti panjang rambut yang diinginkan, bagian samping, bagian belakang, bagian atas, tingkat ketipisan, atau detail lainnya..." oninput="updateCatatanBarber()"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="field"><label>3. Pilih Layanan (maksimal 3)</label>
               <div id="bookService" class="svc-list"></div>
               <div class="svc-info" id="svcInfo"></div>
             </div>
-            <div class="field"><label>3. Pilih Tanggal</label><input id="bookDate" type="date" onchange="renderSlots()">
+            <div class="field"><label>4. Pilih Tanggal</label><input id="bookDate" type="date" onchange="renderSlots()">
             </div>
-            <div class="field"><label>4. Pilih Jam (slot kosong saja yang aktif)</label>
+            <div class="field"><label>5. Pilih Jam (slot kosong saja yang aktif)</label>
               <div class="slots" id="slotBox"><span class="muted small">Pilih pencukur &amp; tanggal dulu.</span></div>
             </div>
           </div>
@@ -112,13 +142,13 @@
   <div class="toast" id="toast"></div>
 
   
-  <script src="../js/01-inti.js?v=12"></script>
-  <script src="../js/02-publik.js?v=12"></script>
-  <script src="../js/03-akun.js?v=12"></script>
+  <script src="../js/01-inti.js?v=14"></script>
+  <script src="../js/02-publik.js?v=14"></script>
+  <script src="../js/03-akun.js?v=14"></script>
   <script src="../js/04-aturan-booking.js?v=1"></script>
-  <script src="../js/04-booking.js?v=13"></script>
-  <script src="../js/05-dasbor.js?v=12"></script>
-  <script src="../js/06-admin.js?v=12"></script>
+  <script src="../js/04-booking.js?v=15"></script>
+  <script src="../js/05-dasbor.js?v=14"></script>
+  <script src="../js/06-admin.js?v=14"></script>
 </body>
 
 </html>
